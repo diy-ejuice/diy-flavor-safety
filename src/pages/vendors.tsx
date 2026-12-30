@@ -1,13 +1,29 @@
-import { graphql } from 'gatsby';
-import PropTypes from 'prop-types';
+import { graphql, type PageProps } from 'gatsby';
 import { useMemo } from 'react';
 import { Container, Row } from 'react-bootstrap';
 
 import Layout from 'components/Layout';
 import SEO from 'components/SEO';
 import VendorCard from 'components/VendorCard';
+import type {
+  Flavor,
+  FlavorIngredient,
+  Ingredient,
+  Nodes,
+  Vendor
+} from 'types';
 
-export default function VendorsPage({ data }) {
+interface VendorsPageData {
+  vendors: Nodes<Vendor>;
+  flavors: Nodes<
+    Pick<Flavor, 'name' | 'category' | 'casNumbers' | 'vendor'> & {
+      ingredients: Pick<FlavorIngredient, 'casNumber'>[];
+    }
+  >;
+  ingredients: Nodes<Pick<Ingredient, 'casNumber' | 'category' | 'name'>>;
+}
+
+export default function VendorsPage({ data }: PageProps<VendorsPageData>) {
   const {
     flavors: { nodes: flavors },
     ingredients: { nodes: ingredients },
@@ -60,10 +76,6 @@ export default function VendorsPage({ data }) {
     </Layout>
   );
 }
-
-VendorsPage.propTypes = {
-  data: PropTypes.object.isRequired
-};
 
 export const query = graphql`
   query VendorsSearchQuery {

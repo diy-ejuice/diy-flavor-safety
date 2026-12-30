@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useCallback, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -6,7 +5,14 @@ import {
   faSortAlphaUp
 } from '@fortawesome/free-solid-svg-icons';
 
-export default function SortIcon({ column, onToggle }) {
+import type { SortColumn } from 'types';
+
+interface SortIconProps {
+  column: SortColumn;
+  onToggle: (column: SortColumn, direction: boolean) => void;
+}
+
+export default function SortIcon({ column, onToggle }: SortIconProps) {
   const [direction, setDirection] = useState(false);
   const handleToggle = useCallback(() => {
     setDirection((dir) => {
@@ -28,8 +34,3 @@ export default function SortIcon({ column, onToggle }) {
     />
   );
 }
-
-SortIcon.propTypes = {
-  column: PropTypes.string.isRequired,
-  onToggle: PropTypes.func.isRequired
-};

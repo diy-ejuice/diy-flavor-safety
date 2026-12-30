@@ -1,7 +1,10 @@
-import PropTypes from 'prop-types';
 import { Container, Row, Col } from 'react-bootstrap';
 
-export default function Footer({ siteTitle = '' }) {
+interface FooterProps {
+  siteTitle?: string;
+}
+
+export default function Footer({ siteTitle = '' }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -16,7 +19,3 @@ export default function Footer({ siteTitle = '' }) {
     </footer>
   );
 }
-
-Footer.propTypes = {
-  siteTitle: PropTypes.string
-};

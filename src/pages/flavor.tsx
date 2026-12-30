@@ -1,14 +1,22 @@
 import pluralize from 'pluralize';
-import PropTypes from 'prop-types';
-import { graphql, Link } from 'gatsby';
+import { graphql, Link, type PageProps } from 'gatsby';
 import { Card, Col, Container, Row } from 'react-bootstrap';
 
 import CategoryInfo from 'components/CategoryInfo';
 import Layout from 'components/Layout';
 import SEO from 'components/SEO';
+import type {
+  Flavor,
+  FlavorIngredient,
+  Ingredient,
+  Nodes,
+  Vendor
+} from 'types';
 import { getIngredientSlug, getVendorSlug } from 'utils';
 
-const SdsUrl = ({ ingredient }) => {
+type SdsIngredient = Pick<FlavorIngredient, 'casNumber' | 'manual' | 'sdsUrl'>;
+
+const SdsUrl = ({ ingredient }: { ingredient?: SdsIngredient }) => {
   if (!ingredient) {
     return null;
   }
@@ -36,11 +44,15 @@ const SdsUrl = ({ ingredient }) => {
   return null;
 };
 
-SdsUrl.propTypes = {
-  ingredient: PropTypes.object
-};
+interface FlavorPageData {
+  flavor: Pick<Flavor, 'name' | 'category'> & {
+    ingredients: SdsIngredient[];
+  };
+  vendor: Pick<Vendor, 'code' | 'name'>;
+  ingredients: Nodes<Pick<Ingredient, 'name' | 'category' | 'casNumber'>>;
+}
 
-export default function FlavorPage({ data }) {
+export default function FlavorPage({ data }: PageProps<FlavorPageData>) {
   const {
     flavor,
     vendor,
@@ -114,10 +126,6 @@ export default function FlavorPage({ data }) {
     </Layout>
   );
 }
-
-FlavorPage.propTypes = {
-  data: PropTypes.object.isRequired
-};
 
 export const query = graphql`
   query FlavorSearchQuery(

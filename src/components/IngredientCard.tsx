@@ -1,12 +1,11 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'gatsby';
-import pick from 'lodash.pick';
-import PropTypes from 'prop-types';
 import { Fragment } from 'react';
 import { Card, ListGroup, ListGroupItem } from 'react-bootstrap';
 
 import CategoryInfo from 'components/CategoryInfo';
+import type { Flavor, Ingredient, Vendor } from 'types';
 import {
   getCategoryVariant,
   getFlavorSlug,
@@ -14,24 +13,13 @@ import {
   getRelativeTime
 } from 'utils';
 
-const propTypes = {
-  casNumber: PropTypes.string.isRequired,
-  category: PropTypes.string.isRequired,
-  created: PropTypes.string.isRequired,
-  description: PropTypes.string,
-  links: PropTypes.arrayOf(
-    PropTypes.shape({
-      title: PropTypes.string.isRequired,
-      href: PropTypes.string.isRequired
-    })
-  ),
-  name: PropTypes.string.isRequired,
-  flavors: PropTypes.arrayOf(PropTypes.object),
-  updated: PropTypes.string,
-  vendors: PropTypes.arrayOf(PropTypes.object)
-};
+interface IngredientCardProps extends Ingredient {
+  flavors?: (Pick<Flavor, 'name' | 'vendor'> &
+    Partial<Pick<Flavor, 'category'>>)[];
+  vendors?: Pick<Vendor, 'code' | 'name'>[];
+}
 
-const Links = ({ links }) =>
+const Links = ({ links }: Pick<IngredientCardProps, 'links'>) =>
   links?.length ? (
     <Fragment>
       <h6>More Reading</h6>
@@ -51,11 +39,10 @@ const Links = ({ links }) =>
     </Fragment>
   ) : null;
 
-Links.propTypes = {
-  ...pick(propTypes, 'links')
-};
-
-const Times = ({ created, updated }) => (
+const Times = ({
+  created,
+  updated
+}: Pick<IngredientCardProps, 'created' | 'updated'>) => (
   <Fragment>
     {' '}
     <h6>
@@ -70,11 +57,9 @@ const Times = ({ created, updated }) => (
   </Fragment>
 );
 
-Times.propTypes = {
-  ...pick(propTypes, 'created', 'updated')
-};
-
-const Description = ({ description }) =>
+const Description = ({
+  description
+}: Pick<IngredientCardProps, 'description'>) =>
   description ? (
     <Fragment>
       <h6>Information / Notes</h6>
@@ -82,11 +67,7 @@ const Description = ({ description }) =>
     </Fragment>
   ) : null;
 
-Description.propTypes = {
-  ...pick(propTypes, 'description')
-};
-
-const Flavors = ({ flavors }) =>
+const Flavors = ({ flavors }: Pick<IngredientCardProps, 'flavors'>) =>
   flavors?.length ? (
     <Fragment>
       <h6 className="mb-3">Flavors with this ingredient ({flavors.length})</h6>
@@ -106,11 +87,7 @@ const Flavors = ({ flavors }) =>
     </Fragment>
   ) : null;
 
-Flavors.propTypes = {
-  ...pick(propTypes, 'flavors')
-};
-
-const Vendors = ({ vendors }) =>
+const Vendors = ({ vendors }: Pick<IngredientCardProps, 'vendors'>) =>
   vendors?.length ? (
     <Fragment>
       <h6>Vendors using this ingredient ({vendors.length})</h6>
@@ -129,10 +106,6 @@ const Vendors = ({ vendors }) =>
     </Fragment>
   ) : null;
 
-Vendors.propTypes = {
-  ...pick(propTypes, 'vendors')
-};
-
 export default function IngredientCard({
   casNumber,
   category,
@@ -143,7 +116,7 @@ export default function IngredientCard({
   flavors,
   updated,
   vendors
-}) {
+}: IngredientCardProps) {
   return (
     <Card className="my-3">
       <Card.Header>
@@ -175,5 +148,3 @@ export default function IngredientCard({
     </Card>
   );
 }
-
-IngredientCard.propTypes = propTypes;

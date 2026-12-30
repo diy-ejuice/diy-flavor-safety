@@ -1,13 +1,29 @@
 import pluralize from 'pluralize';
-import PropTypes from 'prop-types';
-import { graphql, Link } from 'gatsby';
+import { graphql, Link, type PageProps } from 'gatsby';
 import { Container, Row, Col } from 'react-bootstrap';
 
 import Layout from 'components/Layout';
 import SEO from 'components/SEO';
 import VendorCard from 'components/VendorCard';
+import type {
+  Flavor,
+  FlavorIngredient,
+  Ingredient,
+  Nodes,
+  Vendor
+} from 'types';
 
-export default function VendorPage({ data }) {
+interface VendorPageData {
+  vendor: Vendor;
+  flavors: Nodes<
+    Pick<Flavor, 'name' | 'category' | 'casNumbers' | 'vendor'> & {
+      ingredients: Pick<FlavorIngredient, 'casNumber'>[];
+    }
+  >;
+  ingredients: Nodes<Pick<Ingredient, 'casNumber' | 'category' | 'name'>>;
+}
+
+export default function VendorPage({ data }: PageProps<VendorPageData>) {
   const {
     flavors: { nodes: flavors },
     ingredients: { nodes: ingredients },
@@ -50,10 +66,6 @@ export default function VendorPage({ data }) {
     </Layout>
   );
 }
-
-VendorPage.propTypes = {
-  data: PropTypes.object.isRequired
-};
 
 export const query = graphql`
   query VendorSearchQuery($code: String) {

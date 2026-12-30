@@ -1,5 +1,4 @@
-import PropTypes from 'prop-types';
-import { graphql, Link } from 'gatsby';
+import { graphql, Link, type PageProps } from 'gatsby';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Card,
@@ -17,14 +16,35 @@ import Layout from 'components/Layout';
 import SearchForm from 'components/SearchForm';
 import SEO from 'components/SEO';
 import SortIcon from 'components/SortIcon';
+import type {
+  FlavorRow,
+  Flavor,
+  FlavorIngredient,
+  Ingredient,
+  Nodes,
+  SortColumn,
+  SortRequest,
+  Vendor
+} from 'types';
 import { getFlavorSlug, getVendorSlug, getIngredientSlug } from 'utils';
 import { createSortWorker } from 'workers/sortWorker';
 
-const NodesType = PropTypes.shape({
-  nodes: PropTypes.arrayOf(PropTypes.object)
-});
+interface FlavorsPageData {
+  vendors: Nodes<Pick<Vendor, 'code' | 'name'>>;
+  flavors: Nodes<
+    Pick<Flavor, 'category' | 'casNumbers' | 'name' | 'vendor'> & {
+      ingredients: Pick<FlavorIngredient, 'casNumber' | 'created'>[];
+    }
+  >;
+  ingredients: Nodes<Pick<Ingredient, 'casNumber' | 'category' | 'name'>>;
+}
 
-export default function FlavorsPage({ data }) {
+interface SortedRows {
+  request: SortRequest | null;
+  results: FlavorRow[];
+}
+
+export default function FlavorsPage({ data }: PageProps<FlavorsPageData>) {
   const {
     vendors: { nodes: vendors },
     flavors: { nodes: flavors },
@@ -34,19 +54,19 @@ export default function FlavorsPage({ data }) {
   // eslint-disable-next-line react-hooks/use-memo
   const SortWorker = useMemo(createSortWorker, []);
   const rows = useMemo(() => {
-    const result = [];
+    const result: FlavorRow[] = [];
 
     for (const flavor of flavors) {
       const { vendor: vendorCode, casNumbers } = flavor;
-      const vendor = vendors.find((vend) => vend.code === vendorCode);
+      const vendor = vendors.find((vend) => vend.code === vendorCode)!;
       const matchingIngredients = casNumbers.map((casNumber) =>
-        ingredients.find((ingredient) => ingredient.casNumber === casNumber)
+        ingredients.find((ingredient) => ingredient.casNumber === casNumber)!
       );
 
       for (const ingredient of matchingIngredients) {
         const { created } = flavor.ingredients.find(
           (ingredientNode) => ingredientNode.casNumber === ingredient.casNumber
-        );
+        )!;
 
         result.push({
           flavor: {
@@ -72,20 +92,23 @@ export default function FlavorsPage({ data }) {
   const [selectedVendor, setSelectedVendor] = useState('');
   const [selectedFlavor, setSelectedFlavor] = useState('');
   const [selectedIngredient, setSelectedIngredient] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState([
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([
     'Avoid',
     'Caution'
   ]);
-  const [sorted, setSorted] = useState({ request: null, results: [] });
-  const [sort, setSort] = useState({
+  const [sorted, setSorted] = useState<SortedRows>({
+    request: null,
+    results: []
+  });
+  const [sort, setSort] = useState<Pick<SortRequest, 'column' | 'direction'>>({
     column: null,
     direction: false
   });
   // requests posted to the worker which have not been answered yet, oldest first
-  const pendingRequests = useRef([]);
+  const pendingRequests = useRef<SortRequest[]>([]);
 
   const flavorMatches = useCallback(
-    ({ flavor, vendor, ingredient }) => {
+    ({ flavor, vendor, ingredient }: FlavorRow) => {
       const lowerFlavor = selectedFlavor?.toLowerCase?.();
       const lowerVendor = selectedVendor?.toLowerCase?.();
       const lowerIngredient = selectedIngredient?.toLowerCase?.();
@@ -106,7 +129,7 @@ export default function FlavorsPage({ data }) {
     [selectedCategories, selectedFlavor, selectedIngredient, selectedVendor]
   );
 
-  const sortRequest = useMemo(
+  const sortRequest = useMemo<SortRequest>(
     () => ({ results: rows.filter(flavorMatches), ...sort }),
     [rows, flavorMatches, sort]
   );
@@ -114,25 +137,35 @@ export default function FlavorsPage({ data }) {
   const sorting = hasMatches && sorted.request !== sortRequest;
   const results = hasMatches ? sorted.results : [];
 
-  const onVendorChange = useCallback((vendor) => setSelectedVendor(vendor), []);
-  const onFlavorChange = useCallback((flavor) => setSelectedFlavor(flavor), []);
+  const onVendorChange = useCallback(
+    (vendor: string) => setSelectedVendor(vendor),
+    []
+  );
+  const onFlavorChange = useCallback(
+    (flavor: string) => setSelectedFlavor(flavor),
+    []
+  );
   const onIngredientChange = useCallback(
-    (ingredient) => setSelectedIngredient(ingredient),
+    (ingredient: string) => setSelectedIngredient(ingredient),
     []
   );
   const onCategoryChange = useCallback(
-    (category) => setSelectedCategories(Array.from([category].flat())),
+    (categories: string[]) => setSelectedCategories(categories),
     []
   );
   const onSortChange = useCallback(
-    (column, direction) => setSort({ column, direction }),
+    (column: SortColumn, direction: boolean) => setSort({ column, direction }),
     []
   );
 
   useEffect(() => {
-    const onSorted = ({ data: sortedResults }) => {
+    if (!SortWorker) {
+      return;
+    }
+
+    const onSorted = ({ data: sortedResults }: MessageEvent<FlavorRow[]>) => {
       // the worker answers in order, so this belongs to the oldest request
-      const request = pendingRequests.current.shift();
+      const request = pendingRequests.current.shift() ?? null;
 
       // skip results which have been superseded by a newer request
       if (!pendingRequests.current.length) {
@@ -146,7 +179,7 @@ export default function FlavorsPage({ data }) {
   }, [SortWorker]);
 
   useEffect(() => {
-    if (sortRequest.results.length) {
+    if (SortWorker && sortRequest.results.length) {
       pendingRequests.current.push(sortRequest);
       SortWorker.postMessage(sortRequest);
     }
@@ -175,9 +208,6 @@ export default function FlavorsPage({ data }) {
                 <h3>Search Flavors</h3>
               </Card.Title>
               <SearchForm
-                vendors={vendors}
-                flavors={flavors}
-                ingredients={ingredients}
                 onVendorChange={onVendorChange}
                 onFlavorChange={onFlavorChange}
                 onIngredientChange={onIngredientChange}
@@ -230,7 +260,7 @@ export default function FlavorsPage({ data }) {
                     const { created } = flavor.ingredients.find(
                       (ingredientNode) =>
                         ingredientNode.casNumber === ingredient.casNumber
-                    );
+                    )!;
                     const key = `${vendor.code}-${flavor.name}-${ingredient.casNumber}`;
 
                     return (
@@ -266,14 +296,6 @@ export default function FlavorsPage({ data }) {
     </Layout>
   );
 }
-
-FlavorsPage.propTypes = {
-  data: PropTypes.shape({
-    vendors: NodesType.isRequired,
-    flavors: NodesType.isRequired,
-    ingredients: NodesType.isRequired
-  }).isRequired
-};
 
 export const query = graphql`
   query FlavorsSearchQuery {

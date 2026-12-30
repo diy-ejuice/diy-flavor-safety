@@ -1,6 +1,20 @@
-import PropTypes from 'prop-types';
-import { useCallback } from 'react';
+import { useCallback, type ChangeEvent } from 'react';
 import { Container, Row, Col, Form } from 'react-bootstrap';
+
+interface SearchFormProps {
+  selected: {
+    vendor: string;
+    flavor: string;
+    ingredient: string;
+    category: string[];
+  };
+  onVendorChange: (vendor: string) => void;
+  onFlavorChange: (flavor: string) => void;
+  onIngredientChange: (ingredient: string) => void;
+  onCategoryChange: (categories: string[]) => void;
+}
+
+type FormElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 export default function SearchForm({
   selected: {
@@ -13,9 +27,9 @@ export default function SearchForm({
   onFlavorChange,
   onIngredientChange,
   onCategoryChange
-}) {
+}: SearchFormProps) {
   const handleChange = useCallback(
-    (event) => {
+    (event: ChangeEvent<FormElement>) => {
       const {
         target: { name, value }
       } = event;
@@ -32,7 +46,7 @@ export default function SearchForm({
           break;
         case 'category':
           onCategoryChange(
-            Array.from(event.target.selectedOptions).map(
+            Array.from((event.target as HTMLSelectElement).selectedOptions).map(
               (option) => option.value
             )
           );
@@ -101,19 +115,3 @@ export default function SearchForm({
     </Container>
   );
 }
-
-SearchForm.propTypes = {
-  selected: PropTypes.shape({
-    vendor: PropTypes.string,
-    flavor: PropTypes.string,
-    ingredient: PropTypes.string,
-    category: PropTypes.arrayOf(PropTypes.string)
-  }).isRequired,
-  vendors: PropTypes.arrayOf(PropTypes.object),
-  flavors: PropTypes.arrayOf(PropTypes.object),
-  ingredients: PropTypes.arrayOf(PropTypes.object),
-  onVendorChange: PropTypes.func.isRequired,
-  onFlavorChange: PropTypes.func.isRequired,
-  onIngredientChange: PropTypes.func.isRequired,
-  onCategoryChange: PropTypes.func.isRequired
-};

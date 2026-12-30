@@ -1,13 +1,12 @@
-import { Fragment } from 'react';
-import PropTypes from 'prop-types';
-// eslint-disable-next-line import-x/named
+import { Fragment, type PropsWithChildren } from 'react';
 import { useStaticQuery, graphql } from 'gatsby';
 
 import Footer from 'components/Footer';
 import Header from 'components/Header';
+import type { SiteData } from 'types';
 
-const Layout = ({ children }) => {
-  const data = useStaticQuery(graphql`
+const Layout = ({ children }: PropsWithChildren) => {
+  const data = useStaticQuery<SiteData>(graphql`
     query SiteTitleQuery {
       site {
         siteMetadata {
@@ -24,10 +23,6 @@ const Layout = ({ children }) => {
       <Footer siteTitle={data.site.siteMetadata.title} />
     </Fragment>
   );
-};
-
-Layout.propTypes = {
-  children: PropTypes.node.isRequired
 };
 
 export default Layout;

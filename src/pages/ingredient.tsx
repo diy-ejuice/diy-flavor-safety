@@ -1,22 +1,38 @@
+import { useMemo } from 'react';
 import pluralize from 'pluralize';
-import PropTypes from 'prop-types';
-import { graphql, Link } from 'gatsby';
+import { graphql, Link, type PageProps } from 'gatsby';
 import { Container, Row, Col } from 'react-bootstrap';
 
 import Layout from 'components/Layout';
 import SEO from 'components/SEO';
 import IngredientCard from 'components/IngredientCard';
+import type { Flavor, Ingredient, Nodes, Vendor } from 'types';
 
-export default function IngredientPage({ data }) {
+interface IngredientPageData {
+  ingredient: Ingredient;
+  flavors: Nodes<Pick<Flavor, 'name' | 'category' | 'vendor'>>;
+  vendors: Nodes<Pick<Vendor, 'code' | 'name'>>;
+}
+
+export default function IngredientPage({
+  data
+}: PageProps<IngredientPageData>) {
   const {
     ingredient,
     flavors: { nodes: flavors },
     vendors: { nodes: vendors }
   } = data;
+  const ingredientVendors = useMemo(
+    () =>
+      vendors.filter((vendor) =>
+        flavors.some((flavor) => flavor.vendor === vendor.code)
+      ),
+    [vendors, flavors]
+  );
   const title = `Ingredient Info - ${ingredient.name}`;
   const description = `${ingredient.name} is used by ${
-    vendors.length
-  } ${pluralize('vendor', vendors.length)} in ${flavors.length} ${pluralize(
+    ingredientVendors.length
+  } ${pluralize('vendor', ingredientVendors.length)} in ${flavors.length} ${pluralize(
     'flavor',
     flavors.length
   )}.`;
@@ -40,10 +56,6 @@ export default function IngredientPage({ data }) {
     </Layout>
   );
 }
-
-IngredientPage.propTypes = {
-  data: PropTypes.object.isRequired
-};
 
 export const query = graphql`
   query IngredientSearchQuery($casNumber: String) {

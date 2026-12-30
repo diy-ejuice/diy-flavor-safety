@@ -1,5 +1,4 @@
 import { Link } from 'gatsby';
-import PropTypes from 'prop-types';
 import { Navbar, Nav, Container } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -14,7 +13,11 @@ import {
   faGithub
 } from '@fortawesome/free-brands-svg-icons';
 
-export default function Header({ siteTitle = '' }) {
+interface HeaderProps {
+  siteTitle?: string;
+}
+
+export default function Header({ siteTitle = '' }: HeaderProps) {
   return (
     <Navbar variant="dark" bg="danger" expand="lg">
       <Container>
@@ -64,7 +67,3 @@ export default function Header({ siteTitle = '' }) {
     </Navbar>
   );
 }
-
-Header.propTypes = {
-  siteTitle: PropTypes.string
-};

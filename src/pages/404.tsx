@@ -1,15 +1,12 @@
-import PropTypes from 'prop-types';
-import { Link, graphql } from 'gatsby';
+import { Link } from 'gatsby';
 import { Container } from 'react-bootstrap';
 
 import Layout from 'components/Layout';
 import SEO from 'components/SEO';
 
-export default function NotFoundPage({ data }) {
-  const siteTitle = data.site.siteMetadata.title;
-
+export default function NotFoundPage() {
   return (
-    <Layout title={siteTitle}>
+    <Layout>
       <SEO title="404: Not Found" />
       <Container>
         <h1 className="display-1">Not Found</h1>
@@ -21,17 +18,3 @@ export default function NotFoundPage({ data }) {
     </Layout>
   );
 }
-
-NotFoundPage.propTypes = {
-  data: PropTypes.object.isRequired
-};
-
-export const query = graphql`
-  query {
-    site {
-      siteMetadata {
-        title
-      }
-    }
-  }
-`;

@@ -1,9 +1,17 @@
 import { Link } from 'gatsby';
-import PropTypes from 'prop-types';
 import { Fragment } from 'react';
 import { Card, ListGroupItem, ListGroup, Badge } from 'react-bootstrap';
 
+import type { Flavor, Ingredient, IngredientLink, Vendor } from 'types';
 import { getCategoryVariant, getFlavorSlug, getIngredientSlug } from 'utils';
+
+interface VendorCardProps extends Omit<Vendor, 'flavorCount'> {
+  link?: IngredientLink;
+  description?: string;
+  flavors: Pick<Flavor, 'name' | 'vendor' | 'category' | 'casNumbers'>[];
+  ingredients: Pick<Ingredient, 'name' | 'category' | 'casNumber'>[];
+  flavorCount?: number;
+}
 
 export default function VendorCard({
   name,
@@ -13,7 +21,7 @@ export default function VendorCard({
   description,
   flavors,
   ingredients
-}) {
+}: VendorCardProps) {
   const sortedFlavors = [...flavors];
   const sortedIngredients = [...ingredients];
 
@@ -41,9 +49,11 @@ export default function VendorCard({
             </span>
           ) : null}
           <span> ({code})</span>
-          <Badge bg="secondary" className="float-end">
-            {flavorCount} flavors
-          </Badge>
+          {Boolean(flavorCount) && (
+            <Badge bg="secondary" className="float-end">
+              {flavorCount} flavors
+            </Badge>
+          )}
         </h3>
       </Card.Header>
       <Card.Body>
@@ -92,16 +102,3 @@ export default function VendorCard({
     </Card>
   );
 }
-
-VendorCard.propTypes = {
-  name: PropTypes.string.isRequired,
-  code: PropTypes.string.isRequired,
-  flavorCount: PropTypes.number.isRequired,
-  link: PropTypes.shape({
-    title: PropTypes.string.isRequired,
-    href: PropTypes.string.isRequired
-  }),
-  description: PropTypes.string,
-  flavors: PropTypes.arrayOf(PropTypes.object),
-  ingredients: PropTypes.arrayOf(PropTypes.object)
-};

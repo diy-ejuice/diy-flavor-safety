@@ -13,11 +13,12 @@
   },
   "scripts": {
     "build": "gatsby build",
-    "format": "prettier --write \"**/*.{js,jsx,json,md}\"",
+    "format": "prettier --write \"**/*.{js,mjs,ts,tsx,json,md}\"",
     "start": "gatsby develop",
     "serve": "gatsby serve",
     "clean": "gatsby clean",
-    "lint": "eslint ./src/**/*.js"
+    "lint": "eslint src gatsby gatsby-browser.ts gatsby-config.js gatsby-node.js",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@ayan4m1/gatsby-plugin-root-import": "^2.1.0",
@@ -42,20 +43,18 @@
     "gatsby-transformer-json": "^5.16.1",
     "gatsby-transformer-remark": "^6.16.1",
     "lodash.debounce": "^4.0.8",
-    "lodash.pick": "^4.4.0",
     "pluralize": "^8.0.0",
-    "prop-types": "^15.8.1",
     "react": "^19.2.6",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.2.6",
     "sass": "1.109.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.21",
-    "@babel/eslint-parser": "7.29.20",
     "@eslint/js": "9.39.4",
+    "@types/node": "^24.0.0",
+    "@types/pluralize": "^0.0.33",
     "@types/react": "^19.2.15",
-    "babel-preset-gatsby": "^3.16.1",
+    "@types/react-dom": "^19.0.0",
     "dotenv": "^18.0.10",
     "eslint": "9.39.4",
     "eslint-config-prettier": "^10.2.0",
@@ -72,6 +71,9 @@
     "prettier": "^3.10.3",
     "stylelint": "^18.3.0",
     "stylelint-config-standard-scss": "^18.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.79.0",
     "webpack": "^5.114.5"
   },
   "packageManager": "yarn@4.15.0"

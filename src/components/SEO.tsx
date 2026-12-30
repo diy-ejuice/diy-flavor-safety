@@ -1,10 +1,15 @@
-import PropTypes from 'prop-types';
-// eslint-disable-next-line import-x/named
 import { useStaticQuery, graphql } from 'gatsby';
 import { Fragment } from 'react';
 
-function SEO({ description, title }) {
-  const { site } = useStaticQuery(graphql`
+import type { SiteData } from 'types';
+
+interface SEOProps {
+  description?: string;
+  title: string;
+}
+
+function SEO({ description, title }: SEOProps) {
+  const { site } = useStaticQuery<SiteData>(graphql`
     query {
       site {
         siteMetadata {
@@ -30,16 +35,5 @@ function SEO({ description, title }) {
     </Fragment>
   );
 }
-
-SEO.defaultProps = {
-  description: ''
-};
-
-SEO.propTypes = {
-  description: PropTypes.string,
-  lang: PropTypes.string,
-  meta: PropTypes.arrayOf(PropTypes.object),
-  title: PropTypes.string.isRequired
-};
 
 export default SEO;

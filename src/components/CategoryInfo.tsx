@@ -1,9 +1,22 @@
-import PropTypes from 'prop-types';
-import { Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import {
+  Badge,
+  OverlayTrigger,
+  Tooltip,
+  type BadgeProps
+} from 'react-bootstrap';
 
+import type { Category } from 'types';
 import { getCategoryVariant } from 'utils';
 
-export default function CategoryInfo({ badgeProps, category }) {
+interface CategoryInfoProps {
+  badgeProps?: BadgeProps;
+  category: Category;
+}
+
+export default function CategoryInfo({
+  badgeProps,
+  category
+}: CategoryInfoProps) {
   const badgeVariant = getCategoryVariant(category);
 
   let textTooltip =
@@ -27,12 +40,3 @@ export default function CategoryInfo({ badgeProps, category }) {
     </OverlayTrigger>
   );
 }
-
-CategoryInfo.propTypes = {
-  badgeProps: PropTypes.object,
-  category: PropTypes.string.isRequired
-};
-
-CategoryInfo.defaultProps = {
-  badgeProps: {}
-};

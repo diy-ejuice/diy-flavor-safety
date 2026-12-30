@@ -1,17 +1,19 @@
-const { formatDistanceToNow, parseISO } = require('date-fns');
+import { formatDistanceToNow, parseISO } from 'date-fns';
 
-const getSlug = (slug) => slug.replace(/\s+/g, '-').toLowerCase();
+import type { Category, Flavor, Ingredient, Vendor } from '../types';
 
-const getFlavorSlug = (flavor) =>
+const getSlug = (slug: string) => slug.replace(/\s+/g, '-').toLowerCase();
+
+export const getFlavorSlug = (flavor: Pick<Flavor, 'vendor' | 'name'>) =>
   getSlug(`/flavor/${flavor.vendor} ${flavor.name}`);
 
-const getIngredientSlug = (ingredient) =>
+export const getIngredientSlug = (ingredient: Pick<Ingredient, 'name'>) =>
   getSlug(`/ingredient/${ingredient.name}`);
 
-const getVendorSlug = (vendor) =>
+export const getVendorSlug = (vendor: Pick<Vendor, 'code' | 'name'>) =>
   getSlug(`/vendor/${vendor.code} ${vendor.name}`);
 
-const getCategoryVariant = (category) => {
+export const getCategoryVariant = (category?: Category) => {
   let badgeVariant;
 
   switch (category) {
@@ -29,7 +31,7 @@ const getCategoryVariant = (category) => {
   return badgeVariant;
 };
 
-const createWebWorker = (worker) => {
+export const createWebWorker = (worker: () => void) => {
   if (typeof window !== 'object') {
     return;
   }
@@ -40,14 +42,5 @@ const createWebWorker = (worker) => {
   return new Worker(URL.createObjectURL(blob));
 };
 
-const getRelativeTime = (date) =>
+export const getRelativeTime = (date: string) =>
   formatDistanceToNow(parseISO(date), { addSuffix: true });
-
-module.exports = {
-  createWebWorker,
-  getFlavorSlug,
-  getIngredientSlug,
-  getVendorSlug,
-  getCategoryVariant,
-  getRelativeTime
-};
