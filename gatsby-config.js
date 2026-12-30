@@ -68,11 +68,9 @@ module.exports = {
     {
       resolve: 'gatsby-plugin-eslint',
       options: {
-        configType: 'flat',
-        eslintPath: 'eslint/use-at-your-own-risk'
+        configType: 'flat'
       }
     },
-    'gatsby-plugin-react-helmet',
     {
       resolve: 'gatsby-plugin-sass',
       options: {

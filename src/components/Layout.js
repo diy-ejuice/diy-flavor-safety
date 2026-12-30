@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import PropTypes from 'prop-types';
+// eslint-disable-next-line import-x/named
 import { useStaticQuery, graphql } from 'gatsby';
 
 import Footer from 'components/Footer';

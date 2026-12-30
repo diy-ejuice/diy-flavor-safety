@@ -1,7 +1,6 @@
-import debounce from 'lodash.debounce';
 import PropTypes from 'prop-types';
 import { graphql, Link } from 'gatsby';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Card,
   Container,
@@ -32,6 +31,7 @@ export default function FlavorsPage({ data }) {
     ingredients: { nodes: ingredients }
   } = data;
 
+  // eslint-disable-next-line react-hooks/use-memo
   const SortWorker = useMemo(createSortWorker, []);
   const rows = useMemo(() => {
     const result = [];
@@ -69,109 +69,88 @@ export default function FlavorsPage({ data }) {
     return result;
   }, [vendors, flavors, ingredients]);
 
-  const [selected, setSelected] = useState({
-    vendor: '',
-    flavor: '',
-    ingredient: '',
-    category: ['Avoid', 'Caution']
-  });
-  const [results, setResults] = useState([]);
+  const [selectedVendor, setSelectedVendor] = useState('');
+  const [selectedFlavor, setSelectedFlavor] = useState('');
+  const [selectedIngredient, setSelectedIngredient] = useState('');
+  const [selectedCategories, setSelectedCategories] = useState([
+    'Avoid',
+    'Caution'
+  ]);
+  const [sorted, setSorted] = useState({ request: null, results: [] });
   const [sort, setSort] = useState({
     column: null,
     direction: false
   });
-  const [sorting, setSorting] = useState(false);
-
-  const syncResults = useCallback(
-    ({ data: resultData }) => {
-      setResults(resultData);
-      setSorting(false);
-    },
-    [setResults, setSorting]
-  );
+  // requests posted to the worker which have not been answered yet, oldest first
+  const pendingRequests = useRef([]);
 
   const flavorMatches = useCallback(
     ({ flavor, vendor, ingredient }) => {
-      const selectedFlavor = selected?.flavor?.toLowerCase?.();
-      const selectedVendor = selected?.vendor?.toLowerCase?.();
-      const selectedIngredient = selected?.ingredient?.toLowerCase?.();
-      const selectedCategories = selected?.category?.length;
+      const lowerFlavor = selectedFlavor?.toLowerCase?.();
+      const lowerVendor = selectedVendor?.toLowerCase?.();
+      const lowerIngredient = selectedIngredient?.toLowerCase?.();
+      const hasCategories = selectedCategories?.length;
 
       return (
-        (!selectedFlavor ||
-          flavor.name.toLowerCase().includes(selectedFlavor)) &&
-        (!selectedVendor ||
-          vendor.name.toLowerCase().includes(selectedVendor) ||
-          vendor.code.toLowerCase().includes(selectedVendor) ||
-          (vendor.code === 'TPA' && selectedVendor === 'tfa')) &&
-        (!selectedIngredient ||
-          ingredient.name.toLowerCase().includes(selectedIngredient)) &&
-        (!selectedCategories ||
-          selected.category.some((category) => category === flavor.category))
+        (!lowerFlavor || flavor.name.toLowerCase().includes(lowerFlavor)) &&
+        (!lowerVendor ||
+          vendor.name.toLowerCase().includes(lowerVendor) ||
+          vendor.code.toLowerCase().includes(lowerVendor) ||
+          (vendor.code === 'TPA' && lowerVendor === 'tfa')) &&
+        (!lowerIngredient ||
+          ingredient.name.toLowerCase().includes(lowerIngredient)) &&
+        (!hasCategories ||
+          selectedCategories.some((category) => category === flavor.category))
       );
     },
-    [selected]
+    [selectedCategories, selectedFlavor, selectedIngredient, selectedVendor]
   );
 
-  const finishSort = (resultData) => {
-    const { column, direction } = sort;
-
-    SortWorker.postMessage({ results: resultData, column, direction });
-  };
-
-  const startSort = (resultData) => {
-    setSorting(resultData.length > 100);
-    finishSort(resultData);
-  };
-
-  const refreshResults = useCallback(
-    () => startSort(rows.filter((row) => flavorMatches(row))),
-    [startSort, rows]
+  const sortRequest = useMemo(
+    () => ({ results: rows.filter(flavorMatches), ...sort }),
+    [rows, flavorMatches, sort]
   );
+  const hasMatches = sortRequest.results.length > 0;
+  const sorting = hasMatches && sorted.request !== sortRequest;
+  const results = hasMatches ? sorted.results : [];
 
-  const setSelectedState = useCallback(
-    (state) => setSelected((sel) => ({ ...sel, ...state })),
-    [setSelected]
-  );
-
-  const onVendorChange = useCallback(
-    (vendor) => setSelectedState({ vendor }),
-    [setSelectedState]
-  );
-  const onFlavorChange = useCallback(
-    (flavor) => setSelectedState({ flavor }),
-    [setSelectedState]
-  );
+  const onVendorChange = useCallback((vendor) => setSelectedVendor(vendor), []);
+  const onFlavorChange = useCallback((flavor) => setSelectedFlavor(flavor), []);
   const onIngredientChange = useCallback(
-    (ingredient) => setSelectedState({ ingredient }),
-    [setSelectedState]
+    (ingredient) => setSelectedIngredient(ingredient),
+    []
   );
   const onCategoryChange = useCallback(
-    (category) =>
-      setSelectedState({
-        category: Array.from([category].flat())
-      }),
-    [setSelectedState]
+    (category) => setSelectedCategories(Array.from([category].flat())),
+    []
   );
   const onSortChange = useCallback(
-    (column, direction) => {
-      setSort({ column, direction });
-      startSort(results);
-    },
-    [setSort, startSort]
+    (column, direction) => setSort({ column, direction }),
+    []
   );
 
   useEffect(() => {
-    SortWorker.addEventListener('message', syncResults);
+    const onSorted = ({ data: sortedResults }) => {
+      // the worker answers in order, so this belongs to the oldest request
+      const request = pendingRequests.current.shift();
 
-    refreshResults();
+      // skip results which have been superseded by a newer request
+      if (!pendingRequests.current.length) {
+        setSorted({ request, results: sortedResults });
+      }
+    };
 
-    return () => SortWorker.removeEventListener('message', syncResults);
-  }, []);
+    SortWorker.addEventListener('message', onSorted);
+
+    return () => SortWorker.removeEventListener('message', onSorted);
+  }, [SortWorker]);
 
   useEffect(() => {
-    debounce(refreshResults, 250)();
-  }, [selected]);
+    if (sortRequest.results.length) {
+      pendingRequests.current.push(sortRequest);
+      SortWorker.postMessage(sortRequest);
+    }
+  }, [SortWorker, sortRequest]);
 
   return (
     <Layout>
@@ -203,7 +182,12 @@ export default function FlavorsPage({ data }) {
                 onFlavorChange={onFlavorChange}
                 onIngredientChange={onIngredientChange}
                 onCategoryChange={onCategoryChange}
-                selected={selected}
+                selected={{
+                  category: selectedCategories,
+                  flavor: selectedFlavor,
+                  ingredient: selectedIngredient,
+                  vendor: selectedVendor
+                }}
               />
             </Card>
           </Col>

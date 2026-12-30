@@ -2,7 +2,7 @@
   "compilerOptions": {
     "module": "commonjs",
     "jsx": "react",
-    "baseUrl": "./"
+    "rootDir": "./"
   },
   "include": ["src/"]
 }

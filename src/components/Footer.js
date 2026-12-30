@@ -1,9 +1,8 @@
-import { format } from 'date-fns';
 import PropTypes from 'prop-types';
 import { Container, Row, Col } from 'react-bootstrap';
 
 export default function Footer({ siteTitle = '' }) {
-  const currentYear = format(Date.now(), 'yyyy');
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="my-md-4 pt-md-4 text-end">
