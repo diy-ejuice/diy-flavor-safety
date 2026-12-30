@@ -75,7 +75,7 @@ export default function SearchForm({
             <Form.Control
               name="ingredient"
               onChange={handleChange}
-              placeholder="Diacetyl"
+              placeholder="Fructose"
               type="input"
               value={selectedIngredient}
             />
